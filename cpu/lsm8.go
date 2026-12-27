@@ -1,7 +1,7 @@
 package cpu
 
 import (
-	"8080/memory"
+	"8080/util"
 )
 
 func (c *CPU) MOV(left Reg, right Reg) {
@@ -9,17 +9,21 @@ func (c *CPU) MOV(left Reg, right Reg) {
 }
 
 func (c *CPU) MOV_X_M(x Reg) {
-	MSB := c.REGISTERS[H]
-	LSB := c.REGISTERS[L]
-	addr := (uint16(MSB) << 8) | uint16(LSB)
-	value := memory.MEMORY[addr]
+	msb := c.REGISTERS[H]
+	lsb := c.REGISTERS[L]
+
+	addr := util.BytesToUint16(msb, lsb)
+
+	value := c.Memory[addr]
 	c.REGISTERS[x] = value
 }
 
 func (c *CPU) MOV_M_X(x Reg) {
-	MSB := c.REGISTERS[H]
-	LSB := c.REGISTERS[L]
-	addr := (uint16(MSB) << 8) | uint16(LSB)
+	msb := c.REGISTERS[H]
+	lsb := c.REGISTERS[L]
+
+	addr := util.BytesToUint16(msb, lsb)
+
 	value := c.REGISTERS[x]
-	memory.MEMORY[addr] = value
+	c.Memory[addr] = value
 }

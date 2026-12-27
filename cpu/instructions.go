@@ -1,7 +1,8 @@
 package cpu
 
-func (c *CPU) Execute(op byte) {
-	c.CyclesCount += uint(c.CYCLES_TABLE[op])
+func (c *CPU) Execute(op byte, operand uint16) {
+	c.CyclesCount += uint(OpcodeCycles[op])
+
 	switch op {
 	case 0x00:
 		// NOP - no operation
@@ -49,7 +50,6 @@ func (c *CPU) Execute(op byte) {
 	case 0x54:
 		c.MOV(D, H)
 	case 0x55:
-		c.MOV(D, L)
 	case 0x56:
 		c.MOV_X_M(D)
 	case 0x57:
@@ -146,8 +146,27 @@ func (c *CPU) Execute(op byte) {
 	case 0x85:
 		c.ADD_X(L)
 	case 0x86:
-		c.ADD_M_X(A)
+		c.ADD_M()
 	case 0x87:
 		c.ADD_X(A)
 	}
+}
+
+func (c *CPU) Fetch() (opcode byte, operands uint16) {
+	opcode = c.Memory[c.PC]
+	instruction_length := OpcodeLengths[opcode]
+	operand_slice := c.Memory[c.PC : c.PC+uint16(instruction_length)]
+
+	switch instruction_length {
+	case 2:
+		operands = uint16(operand_slice[1])
+	case 3:
+		operands = uint16(operand_slice[2])<<8 | uint16(operand_slice[1])
+	default:
+		operands = uint16(opcode)
+	}
+
+	c.PC += uint16(instruction_length)
+
+	return opcode, operands
 }

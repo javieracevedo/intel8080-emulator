@@ -1,7 +1,6 @@
 package cpu
 
 import (
-	"8080/memory"
 	"testing"
 )
 
@@ -16,21 +15,22 @@ type adcTestCase struct {
 
 func TestADD_X(t *testing.T) {
 	c := &CPU{}
-	initialRegs := [7]byte{0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x0}
+	initialRegs := [7]byte{0x0, 0x1, 0x1, 0x1, 0x1, 0x1, 0xFF}
 	c.Init(initialRegs)
 
 	var tests = []struct {
-		name string
-		reg  Reg
-		want byte
+		name  string
+		reg   Reg
+		want  byte
+		flags byte
 	}{
-		{"ADD B", B, c.REGISTERS[B] + c.REGISTERS[A]},
-		{"ADD C", C, c.REGISTERS[C] + c.REGISTERS[A]},
-		{"ADD D", D, c.REGISTERS[D] + c.REGISTERS[A]},
-		{"ADD E", E, c.REGISTERS[E] + c.REGISTERS[A]},
-		{"ADD H", H, c.REGISTERS[H] + c.REGISTERS[A]},
-		{"ADD L", L, c.REGISTERS[L] + c.REGISTERS[A]},
-		{"ADD A", A, c.REGISTERS[A] + c.REGISTERS[A]},
+		{"ADD B", B, c.REGISTERS[B] + c.REGISTERS[A], S | P},
+		{"ADD C", C, c.REGISTERS[C] + c.REGISTERS[A], CY | Z | AC | P},
+		{"ADD D", D, c.REGISTERS[D] + c.REGISTERS[A], CY | Z | AC | P},
+		{"ADD E", E, c.REGISTERS[E] + c.REGISTERS[A], CY | Z | AC | P},
+		{"ADD H", H, c.REGISTERS[H] + c.REGISTERS[A], CY | Z | AC | P},
+		{"ADD L", L, c.REGISTERS[L] + c.REGISTERS[A], CY | Z | AC | P},
+		{"ADD A", A, c.REGISTERS[A] + c.REGISTERS[A], CY | S | AC},
 	}
 
 	for _, tt := range tests {
@@ -43,32 +43,34 @@ func TestADD_X(t *testing.T) {
 			if c.REGISTERS[A] != tt.want {
 				t.Fatalf("got 0x%02X, want 0x%02X", c.REGISTERS[A], tt.want)
 			}
+
+			assertFlags(t, c, tt.flags, c.Flags)
 		})
 	}
 }
 
-func TestADD_M_X(t *testing.T) {
+func TestADD_M(t *testing.T) {
 	c := &CPU{}
 	initialRegs := [7]byte{
-		B: 0xA,
+		A: 0x0F,
 		H: 0xFF,
-		L: 0xFF,
+		L: 0xF9,
 	}
+
 	c.Init(initialRegs)
+	hl_addr := 0xFFF9
 
-	var addr uint16 = (uint16(initialRegs[H]) << 8) | uint16(initialRegs[L])
-	memory.MEMORY[addr] = 0x0A
+	c.Memory[hl_addr] = 0x0A
 
-	t.Cleanup(func() {
-		memory.MEMORY[addr] = 0
-	})
+	c.ADD_M()
 
-	c.ADD_M_X(B)
-
-	const want byte = 0x14
+	const want byte = 0x19
 	if got := c.REGISTERS[A]; got != want {
-		t.Fatalf("got 0x%02X, want 0x%02X", memory.MEMORY[addr], want)
+		t.Fatalf("got 0x%02X, want 0x%02X", got, want)
 	}
+
+	// 0x0F + 0x0A = 0x19: only the low nibble carries
+	assertFlags(t, c, AC, c.Flags)
 }
 
 func TestADC_X(t *testing.T) {

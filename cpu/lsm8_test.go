@@ -1,7 +1,6 @@
 package cpu
 
 import (
-	"8080/memory"
 	"testing"
 )
 
@@ -92,24 +91,20 @@ func TestMOV_X_M(t *testing.T) {
 	c := &CPU{}
 	c.Init([7]byte{0, 0, 0, 0, 0x1, 0x1, 0})
 	addr := uint16(0x0101)
-	memory.MEMORY[addr] = 0x2
-
-	t.Cleanup(func() {
-		memory.MEMORY = [64 * 1024]byte{}
-	})
+	c.Memory[addr] = 0x2
 
 	var tests = []struct {
 		name string
 		reg  Reg
 		want byte
 	}{
-		{"MOV B,M", B, memory.MEMORY[0x0101]},
-		{"MOV C,M", C, memory.MEMORY[0x0101]},
-		{"MOV D,M", D, memory.MEMORY[0x0101]},
-		{"MOV E,M", E, memory.MEMORY[0x0101]},
-		{"MOV H,M", H, memory.MEMORY[0x0101]},
-		{"MOV L,M", L, memory.MEMORY[0x0101]},
-		{"MOV A,M", A, memory.MEMORY[0x0101]},
+		{"MOV B,M", B, c.Memory[0x0101]},
+		{"MOV C,M", C, c.Memory[0x0101]},
+		{"MOV D,M", D, c.Memory[0x0101]},
+		{"MOV E,M", E, c.Memory[0x0101]},
+		{"MOV H,M", H, c.Memory[0x0101]},
+		{"MOV L,M", L, c.Memory[0x0101]},
+		{"MOV A,M", A, c.Memory[0x0101]},
 	}
 
 	for _, tt := range tests {

@@ -1,25 +1,25 @@
 package cpu
 
 import (
-	"8080/memory"
+	"8080/util"
 )
 
 func (c *CPU) ADD_X(x Reg) {
 	sum := c.REGISTERS[A] + c.REGISTERS[x]
 
-	c.SetAddConditionFlags(c.REGISTERS[A], c.REGISTERS[B], 0)
+	c.SetAddConditionFlags(c.REGISTERS[A], c.REGISTERS[x], 0)
 
 	c.REGISTERS[A] = sum
 }
 
-func (c *CPU) ADD_M_X(x Reg) {
-	MSB := c.REGISTERS[H]
-	LSB := c.REGISTERS[L]
-	var addr uint16 = (uint16(MSB) << 8) | uint16(LSB)
+func (c *CPU) ADD_M() {
+	msb := c.REGISTERS[H]
+	lsb := c.REGISTERS[L]
+	addr := util.BytesToUint16(msb, lsb)
 
-	sum := c.REGISTERS[x] + memory.MEMORY[addr]
+	sum := c.REGISTERS[A] + c.Memory[addr]
 
-	c.SetAddConditionFlags(c.REGISTERS[x], memory.MEMORY[addr], 0)
+	c.SetAddConditionFlags(c.REGISTERS[A], c.Memory[addr], 0)
 
 	c.REGISTERS[A] = sum
 }
