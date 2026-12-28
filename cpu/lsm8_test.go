@@ -6,7 +6,7 @@ import (
 
 func TestMOV(t *testing.T) {
 	c := &CPU{}
-	initialRegs := [7]byte{0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7}
+	initialRegs := [8]byte{B: 0x1, C: 0x2, D: 0x3, E: 0x4, H: 0x5, L: 0x6, A: 0x7}
 	c.Init(initialRegs)
 
 	var tests = []struct {
@@ -89,7 +89,7 @@ func TestMOV(t *testing.T) {
 
 func TestMOV_X_M(t *testing.T) {
 	c := &CPU{}
-	c.Init([7]byte{0, 0, 0, 0, 0x1, 0x1, 0})
+	c.Init([8]byte{H: 0x1, L: 0x1})
 	addr := uint16(0x0101)
 	c.Memory[addr] = 0x2
 
@@ -110,7 +110,7 @@ func TestMOV_X_M(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Cleanup(func() {
-				c.Init([7]byte{0, 0, 0, 0, 0x1, 0x1, 0})
+				c.Init([8]byte{H: 0x1, L: 0x1})
 			})
 			c.MOV_X_M(tt.reg)
 			if c.REGISTERS[tt.reg] != 0x2 {

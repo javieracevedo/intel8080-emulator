@@ -8,7 +8,7 @@ type CPU struct {
 	Flags       byte
 	PC          uint16
 	CyclesCount uint
-	REGISTERS   [7]byte
+	REGISTERS   [8]byte // Indexed by Reg. Slot 6 (M) is unused: M means the byte at HL
 	Memory      [64 * 1024]byte
 }
 
@@ -21,10 +21,11 @@ const (
 	E
 	H
 	L
+	M
 	A
 )
 
-func (c *CPU) Init(regs ...[7]byte) {
+func (c *CPU) Init(regs ...[8]byte) {
 	// When the 8080's RESET pin is triggered, the Program Counter (PC)
 	// is forced to 0000h, so the CPU always fetches its very first
 	// instruction from 0000h
@@ -38,11 +39,11 @@ func (c *CPU) Init(regs ...[7]byte) {
 	if len(regs) > 0 {
 		c.REGISTERS = regs[0]
 	} else {
-		c.REGISTERS = [7]byte{}
+		c.REGISTERS = [8]byte{}
 	}
 }
 
-var REGISTERS_NAMES = [7]string{"B", "C", "D", "E", "H", "L", "A"}
+var REGISTERS_NAMES = [8]string{"B", "C", "D", "E", "H", "L", "M", "A"}
 
 func (c *CPU) DebugRegisters() {
 	for i, v := range c.REGISTERS {

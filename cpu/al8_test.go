@@ -6,7 +6,7 @@ import (
 
 type adcTestCase struct {
 	name          string
-	initialRegs   [7]byte
+	initialRegs   [8]byte
 	isCarryPreset bool
 	reg           Reg
 	want          byte
@@ -15,7 +15,7 @@ type adcTestCase struct {
 
 func TestADD_X(t *testing.T) {
 	c := &CPU{}
-	initialRegs := [7]byte{0x0, 0x1, 0x1, 0x1, 0x1, 0x1, 0xFF}
+	initialRegs := [8]byte{B: 0x0, C: 0x1, D: 0x1, E: 0x1, H: 0x1, L: 0x1, A: 0xFF}
 	c.Init(initialRegs)
 
 	var tests = []struct {
@@ -51,7 +51,7 @@ func TestADD_X(t *testing.T) {
 
 func TestADD_M(t *testing.T) {
 	c := &CPU{}
-	initialRegs := [7]byte{
+	initialRegs := [8]byte{
 		A: 0x0F,
 		H: 0xFF,
 		L: 0xF9,
@@ -75,7 +75,7 @@ func TestADD_M(t *testing.T) {
 
 func TestADC_X(t *testing.T) {
 	c := &CPU{}
-	withoutCarryRegs := [7]byte{
+	withoutCarryRegs := [8]byte{
 		B: 0x01,
 		C: 0x01,
 		D: 0x7F,
@@ -84,7 +84,7 @@ func TestADC_X(t *testing.T) {
 		L: 0x04,
 		A: 0x01,
 	}
-	withCarryAndOverflowRegs := [7]byte{
+	withCarryAndOverflowRegs := [8]byte{
 		B: 0x01,
 		C: 0x01,
 		D: 0x01,
@@ -93,7 +93,7 @@ func TestADC_X(t *testing.T) {
 		L: 0x01,
 		A: 0xFE,
 	}
-	withCarryAndNoOverflowRegs := [7]byte{
+	withCarryAndNoOverflowRegs := [8]byte{
 		B: 0x01,
 		C: 0x02,
 		D: 0x03,
