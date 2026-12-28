@@ -50,6 +50,7 @@ func (c *CPU) Execute(op byte, operand uint16) {
 	case 0x54:
 		c.MOV(D, H)
 	case 0x55:
+		c.MOV(D, L)
 	case 0x56:
 		c.MOV_X_M(D)
 	case 0x57:
